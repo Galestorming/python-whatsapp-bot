@@ -14,6 +14,8 @@ def load_configurations(app):
     app.config["VERSION"] = os.getenv("VERSION")
     app.config["PHONE_NUMBER_ID"] = os.getenv("PHONE_NUMBER_ID")
     app.config["VERIFY_TOKEN"] = os.getenv("VERIFY_TOKEN")
+    app.config["TERMS_FILE_PATH"] = os.getenv("TERMS_FILE_PATH", os.path.join(os.getcwd(), "data/terms.pdf"))
+    app.config["FLOW_CONFIG_PATH"] = os.getenv("FLOW_CONFIG_PATH", os.path.join(os.getcwd(), "flow.json"))
 
 
 def configure_logging():
