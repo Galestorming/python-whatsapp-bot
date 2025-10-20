@@ -2,9 +2,9 @@ import logging
 from flask import current_app, jsonify
 import json
 import requests
-
-# from app.services.openai_service import generate_response
 import re
+
+from app.services.flow_service import process_user_input
 
 
 def log_http_response(response):
@@ -26,8 +26,8 @@ def get_text_message_input(recipient, text):
 
 
 def generate_response(response):
-    # Return text in uppercase
-    return response.upper()
+    # Deprecated local echo. Kept for backward compatibility.
+    return response
 
 
 def send_message(data):
@@ -76,20 +76,26 @@ def process_text_for_whatsapp(text):
 
 
 def process_whatsapp_message(body):
-    wa_id = body["entry"][0]["changes"][0]["value"]["contacts"][0]["wa_id"]
-    name = body["entry"][0]["changes"][0]["value"]["contacts"][0]["profile"]["name"]
+    value = body["entry"][0]["changes"][0]["value"]
+    wa_id = value["contacts"][0]["wa_id"]
+    name = value["contacts"][0]["profile"].get("name", "")
 
-    message = body["entry"][0]["changes"][0]["value"]["messages"][0]
-    message_body = message["text"]["body"]
+    message = value["messages"][0]
+    text_body = None
+    if message.get("type") == "text" and message.get("text"):
+        text_body = message["text"].get("body", "")
 
-    # TODO: implement custom function here
-    response = generate_response(message_body)
+    if not text_body:
+        # Non-text messages are not handled; send a friendly note
+        response_text = (
+            "I currently support text questions only. Please send a text message."
+        )
+    else:
+        # Route through the flow engine which integrates T&C QA
+        response_text = process_user_input(wa_id, text_body)
+        response_text = process_text_for_whatsapp(response_text)
 
-    # OpenAI Integration
-    # response = generate_response(message_body, wa_id, name)
-    # response = process_text_for_whatsapp(response)
-
-    data = get_text_message_input(current_app.config["RECIPIENT_WAID"], response)
+    data = get_text_message_input(wa_id, response_text)
     send_message(data)
 
 

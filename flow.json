@@ -1,0 +1,24 @@
+{
+  "start": "welcome",
+  "states": {
+    "welcome": {
+      "message": "Welcome to the WhatsApp assistant!\n- Reply 'qa' to ask a Terms question.\n- Reply 'about' to learn more.\n- Reply 'menu' anytime to return here.",
+      "options": {
+        "qa": "qa_entry",
+        "about": "about"
+      }
+    },
+    "about": {
+      "message": "This bot can answer questions strictly based on your Terms and Conditions. It also supports a simple, configurable menu-driven flow.",
+      "options": {
+        "menu": "welcome",
+        "else": "welcome"
+      }
+    },
+    "qa_entry": {
+      "message": "What would you like to know about the Terms?",
+      "action": "qa",
+      "next": "welcome"
+    }
+  }
+}
